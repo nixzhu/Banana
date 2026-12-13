@@ -13,14 +13,14 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: URL?
         let b: URL?
         let c: URL?
         let d: URL?
         let e: URL?
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             a = json.a.url()
             b = json.b.url()
             c = json.c.url()
@@ -48,14 +48,14 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: URL
         let b: URL
         let c: URL
         let d: URL
         let e: URL
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             a = json.a.url()
             b = json.b.url()
             c = json.c.url()
@@ -81,12 +81,12 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: URL?
         let b: URL?
         let c: URL?
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             a = json.a.url()
             b = json.b.url()
             c = json.c.url()
@@ -120,15 +120,15 @@ import Testing
         return nil
     }
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: URL?
         let b: URL?
         let c: URL?
 
-        init(json: BananaJSON) {
-            a = json.a.parse(customURL)
-            b = json.b.parse(customURL)
-            c = json.c.parse(customURL)
+        init(from json: BananaJSON) {
+            a = json.a.map(customURL)
+            b = json.b.map(customURL)
+            c = json.c.map(customURL)
         }
     }
 
@@ -163,15 +163,15 @@ import Testing
         return .init(string: "/fallback")!
     }
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: URL
         let b: URL
         let c: URL
 
-        init(json: BananaJSON) {
-            a = json.a.parse(customURL)
-            b = json.b.parse(customURL)
-            c = json.c.parse(customURL)
+        init(from json: BananaJSON) {
+            a = json.a.map(customURL)
+            b = json.b.map(customURL)
+            c = json.c.map(customURL)
         }
     }
 

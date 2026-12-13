@@ -2,10 +2,10 @@ import Testing
 @testable import Banana
 
 @Test func path1() {
-    struct B: BananaModel {
+    struct B: BananaDecodable {
         let c: Int
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             c = json.c.int()
         }
     }
@@ -25,10 +25,10 @@ import Testing
 }
 
 @Test func path2() {
-    struct B: BananaModel {
+    struct B: BananaDecodable {
         let c: Int
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             c = json.c.int()
         }
     }
@@ -50,10 +50,10 @@ import Testing
 }
 
 @Test func path3() {
-    struct D: BananaModel {
+    struct D: BananaDecodable {
         let d: Int
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             d = json.d.int()
         }
     }

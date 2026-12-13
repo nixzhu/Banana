@@ -17,7 +17,7 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: Int?
         let b: Int?
         let c: Int?
@@ -29,7 +29,7 @@ import Testing
         let i: Int?
         let j: Int?
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             a = json.a.int()
             b = json.b.int()
             c = json.c.int()
@@ -72,7 +72,7 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: Int
         let b: Int
         let c: Int
@@ -84,7 +84,7 @@ import Testing
         let i: Int
         let j: Int
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             a = json.a.int()
             b = json.b.int()
             c = json.c.int()
@@ -125,7 +125,7 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: Int?
         let b: Int?
         let c: Int?
@@ -134,14 +134,14 @@ import Testing
         let f: Int?
         let g: Int?
 
-        init(json: BananaJSON) {
-            a = json.a.parse(customInt)
-            b = json.b.parse(customInt)
-            c = json.c.parse(customInt)
-            d = json.d.parse(customInt)
-            e = json.e.parse(customInt)
-            f = json.f.parse(customInt)
-            g = json.g.parse(customInt)
+        init(from json: BananaJSON) {
+            a = json.a.map(customInt)
+            b = json.b.map(customInt)
+            c = json.c.map(customInt)
+            d = json.d.map(customInt)
+            e = json.e.map(customInt)
+            f = json.f.map(customInt)
+            g = json.g.map(customInt)
         }
     }
 
@@ -166,17 +166,17 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: Int
         let b: Int
         let c: Int
         let d: Int
 
-        init(json: BananaJSON) {
-            a = json.a.parse(customInt) ?? 0
-            b = json.b.parse(customInt) ?? 0
-            c = json.c.parse(customInt) ?? -1
-            d = json.d.parse(customInt) ?? 0
+        init(from json: BananaJSON) {
+            a = json.a.map(customInt) ?? 0
+            b = json.b.map(customInt) ?? 0
+            c = json.c.map(customInt) ?? -1
+            d = json.d.map(customInt) ?? 0
         }
     }
 

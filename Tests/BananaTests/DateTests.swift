@@ -13,14 +13,14 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: Date?
         let b: Date?
         let c: Date?
         let d: Date?
         let e: Date?
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             a = json.a.iso8601Date()
             b = json.b.iso8601Date()
             c = json.c.iso8601Date()
@@ -52,7 +52,7 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a1: Date
         let a2: Date
         let b1: Date
@@ -63,7 +63,7 @@ import Testing
         let f: Date
         let g: Date
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             a1 = json.a1.iso8601Date()
             a2 = json.a2.iso8601Date()
             b1 = json.b1.iso8601Date()
@@ -100,7 +100,7 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: Date?
         let b: Date?
         let c: Date?
@@ -108,7 +108,7 @@ import Testing
         let e: Date?
         let f: Date?
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             a = json.a.unixSecondsDate()
             b = json.b.unixSecondsDate()
             c = json.c.unixSecondsDate()
@@ -139,7 +139,7 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: Date
         let b: Date
         let c: Date
@@ -147,7 +147,7 @@ import Testing
         let e: Date
         let f: Date
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             a = json.a.unixSecondsDate()
             b = json.b.unixSecondsDate()
             c = json.c.unixSecondsDate()
@@ -175,21 +175,21 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: Date?
         let b: Date?
         let c: Date?
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             let customDate: (BananaJSON) -> Date? = { json in
                 guard json.rawString() == "apple" else { return nil }
 
                 return .init(timeIntervalSince1970: 197_136_000)
             }
 
-            a = json.a.parse(customDate)
-            b = json.b.parse(customDate)
-            c = json.c.parse(customDate)
+            a = json.a.map(customDate)
+            b = json.b.map(customDate)
+            c = json.c.map(customDate)
         }
     }
 
@@ -208,21 +208,21 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: Date
         let b: Date
         let c: Date
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             let customDate: (BananaJSON) -> Date? = { json in
                 guard json.rawString() == "apple" else { return nil }
 
                 return .init(timeIntervalSince1970: 197_136_000)
             }
 
-            a = json.a.parse(customDate) ?? .distantPast
-            b = json.b.parse(customDate) ?? .distantPast
-            c = json.c.parse(customDate) ?? .init(timeIntervalSince1970: 42)
+            a = json.a.map(customDate) ?? .distantPast
+            b = json.b.map(customDate) ?? .distantPast
+            c = json.c.map(customDate) ?? .init(timeIntervalSince1970: 42)
         }
     }
 

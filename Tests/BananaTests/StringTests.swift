@@ -12,14 +12,14 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: String?
         let b: String?
         let c: String?
         let d: String?
         let e: String?
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             a = json.a.string()
             b = json.b.string()
             c = json.c.string()
@@ -48,14 +48,14 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: String
         let b: String
         let c: String
         let d: String
         let e: String
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             a = json.a.string()
             b = json.b.string()
             c = json.c.string()
@@ -83,17 +83,17 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: String?
         let b: String?
         let c: String?
         let d: String?
 
-        init(json: BananaJSON) {
-            a = json.a.parse(customString)
-            b = json.b.parse(customString)
-            c = json.c.parse(customString)
-            d = json.d.parse(customString)
+        init(from json: BananaJSON) {
+            a = json.a.map(customString)
+            b = json.b.map(customString)
+            c = json.c.map(customString)
+            d = json.d.map(customString)
         }
     }
 
@@ -115,17 +115,17 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: String
         let b: String
         let c: String
         let d: String
 
-        init(json: BananaJSON) {
-            a = json.a.parse(customString) ?? ""
-            b = json.b.parse(customString) ?? "<empty>"
-            c = json.c.parse(customString) ?? ""
-            d = json.d.parse(customString) ?? "<nope>"
+        init(from json: BananaJSON) {
+            a = json.a.map(customString) ?? ""
+            b = json.b.map(customString) ?? "<empty>"
+            c = json.c.map(customString) ?? ""
+            d = json.d.map(customString) ?? "<nope>"
         }
     }
 

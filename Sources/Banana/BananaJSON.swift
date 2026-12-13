@@ -1,17 +1,14 @@
-public import yyjson
+import yyjson
 
+/// A JSON value that stays valid while `BananaJSON.with` or a `BananaDecodable` initializer is running.
 @dynamicMemberLookup public struct BananaJSON {
-    @usableFromInline let pointer: UnsafeMutablePointer<yyjson_val>?
-
-    public init(pointer: UnsafeMutablePointer<yyjson_val>?) {
-        self.pointer = pointer
-    }
+    let pointer: UnsafeMutablePointer<yyjson_val>?
 
     @inlinable public subscript(dynamicMember member: String) -> Self {
         self[member]
     }
 
-    @inlinable public subscript(key: String) -> Self {
+    public subscript(key: String) -> Self {
         var key = key
 
         let value = key.withUTF8 { buffer -> UnsafeMutablePointer<yyjson_val>? in
@@ -19,14 +16,19 @@ public import yyjson
                 return yyjson_obj_getn(pointer, "", 0)
             }
 
-            let keyPointer = UnsafeRawPointer(baseAddress).assumingMemoryBound(to: CChar.self)
-            return yyjson_obj_getn(pointer, keyPointer, buffer.count)
+            let bound = UnsafeRawBufferPointer(
+                start: baseAddress,
+                count: buffer.count
+            )
+            .bindMemory(to: CChar.self)
+
+            return yyjson_obj_getn(pointer, bound.baseAddress, bound.count)
         }
 
         return .init(pointer: value)
     }
 
-    @inlinable public subscript(index: Int) -> Self {
+    public subscript(index: Int) -> Self {
         guard index >= 0 else {
             return .init(pointer: nil)
         }
@@ -36,7 +38,7 @@ public import yyjson
 }
 
 extension BananaJSON {
-    @inlinable public func rawBool() -> Bool? {
+    public func rawBool() -> Bool? {
         guard yyjson_is_bool(pointer) else {
             return nil
         }
@@ -44,7 +46,7 @@ extension BananaJSON {
         return yyjson_get_bool(pointer)
     }
 
-    @inlinable public func rawInt() -> Int? {
+    public func rawInt() -> Int? {
         if yyjson_is_uint(pointer) {
             return Int(exactly: yyjson_get_uint(pointer))
         }
@@ -56,7 +58,7 @@ extension BananaJSON {
         return nil
     }
 
-    @inlinable public func rawDouble() -> Double? {
+    public func rawDouble() -> Double? {
         guard yyjson_is_num(pointer) else {
             return nil
         }
@@ -64,13 +66,13 @@ extension BananaJSON {
         return yyjson_get_num(pointer)
     }
 
-    @inlinable public func rawString() -> String? {
+    public func rawString() -> String? {
         Self.string(from: pointer)
     }
 }
 
 extension BananaJSON {
-    @inlinable public func dictionary() -> [String: Self] {
+    public func dictionary() -> [String: Self] {
         let count = yyjson_obj_size(pointer)
 
         guard count > 0 else {
@@ -95,10 +97,8 @@ extension BananaJSON {
 
         return result
     }
-}
 
-extension BananaJSON {
-    @inlinable public func array() -> [Self] {
+    public func array() -> [Self] {
         let count = yyjson_arr_size(pointer)
 
         guard count > 0 else {
@@ -120,18 +120,70 @@ extension BananaJSON {
 }
 
 extension BananaJSON {
-    @inlinable public func parse<T>(_ action: (Self) -> T) -> T {
-        action(self)
+    @inlinable public func decode<T: BananaDecodable>(_ type: T.Type = T.self) -> T {
+        type.init(from: self)
     }
 
-    @inlinable public func parse<T>(_ action: (Self) -> T?) -> T? {
-        action(self)
+    @inlinable public func map<T>(_ transform: (Self) -> T) -> T {
+        transform(self)
+    }
+}
+
+extension Array: BananaDecodable where Element: BananaDecodable {
+    public init(from json: BananaJSON) {
+        let count = yyjson_arr_size(json.pointer)
+
+        guard count > 0 else {
+            self = []
+            return
+        }
+
+        var result: [Element] = []
+        result.reserveCapacity(count)
+
+        var iter = yyjson_arr_iter()
+        yyjson_arr_iter_init(json.pointer, &iter)
+
+        while let valuePointer = yyjson_arr_iter_next(&iter) {
+            result.append(.init(from: .init(pointer: valuePointer)))
+        }
+
+        self = result
+    }
+}
+
+extension Dictionary: BananaDecodable where Key == String, Value: BananaDecodable {
+    public init(from json: BananaJSON) {
+        let count = yyjson_obj_size(json.pointer)
+
+        guard count > 0 else {
+            self = [:]
+            return
+        }
+
+        var result: [String: Value] = [:]
+        result.reserveCapacity(count)
+
+        var iter = yyjson_obj_iter()
+        yyjson_obj_iter_init(json.pointer, &iter)
+
+        while let keyPointer = yyjson_obj_iter_next(&iter) {
+            guard let valuePointer = yyjson_obj_iter_get_val(keyPointer),
+                  let key = BananaJSON.string(from: keyPointer)
+            else {
+                continue
+            }
+
+            result[key] = .init(from: .init(pointer: valuePointer))
+        }
+
+        self = result
     }
 }
 
 extension BananaJSON {
     /// yyjson strings can contain interior NUL bytes. `String(cString:)` would stop at the first one.
-    @inlinable static func string(from value: UnsafeMutablePointer<yyjson_val>?) -> String? {
+    fileprivate static func string(from value: UnsafeMutablePointer<yyjson_val>?) -> String? {
         guard let value, yyjson_is_str(value),
               let base = yyjson_get_str(value)
         else {

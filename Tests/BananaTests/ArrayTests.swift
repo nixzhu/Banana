@@ -2,19 +2,19 @@ import Testing
 @testable import Banana
 
 @Test func array1() {
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let list: [Item]
 
-        init(json: BananaJSON) {
-            list = json.array().map { .init(json: $0) }
+        init(from json: BananaJSON) {
+            list = json.array().map { .init(from: $0) }
         }
     }
 
-    struct Item: BananaModel {
+    struct Item: BananaDecodable {
         let id: Int
         let name: String
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             id = json.id.int()
             name = json.name.string()
         }
@@ -41,11 +41,11 @@ import Testing
 }
 
 @Test func array2() {
-    struct Item: BananaModel {
+    struct Item: BananaDecodable {
         let id: Int
         let name: String
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             id = json.id.int()
             name = json.name.string()
         }
@@ -76,11 +76,11 @@ import Testing
 }
 
 @Test func array3() {
-    struct Item: BananaModel {
+    struct Item: BananaDecodable {
         let name: String
         let age: Int
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             name = json.name.string()
             age = json.age.int()
         }

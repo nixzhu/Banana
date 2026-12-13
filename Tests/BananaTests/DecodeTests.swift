@@ -2,22 +2,22 @@ import Foundation
 import Testing
 @testable import Banana
 
-private struct Field: BananaModel {
+private struct Field: BananaDecodable {
     let id: Int
     let name: String
 
-    init(json: BananaJSON) {
+    init(from json: BananaJSON) {
         id = json.id.int()
         name = json.name.string()
     }
 }
 
-private struct RootValue: BananaModel {
+private struct RootValue: BananaDecodable {
     let int: Int?
     let double: Double?
     let string: String?
 
-    init(json: BananaJSON) {
+    init(from json: BananaJSON) {
         int = json.rawInt()
         double = json.rawDouble()
         string = json.rawString()
@@ -72,27 +72,90 @@ private struct RootValue: BananaModel {
     #expect(fromString.name == "苹果")
 }
 
-@Test func asciiEncodingDecodes() {
-    let model = Field.decode(from: #"{"id":7,"name":"nix"}"#, using: .ascii)
-    #expect(model.id == 7)
-    #expect(model.name == "nix")
-}
+@Test func invalidJSONStillEntersWith() {
+    let missing = BananaJSON.with("{") { json in
+        json.rawInt()
+    }
+    #expect(missing == nil)
 
-@Test func utf16BytesAreRejected() {
-    let model = Field.decode(from: #"{"id":7,"name":"nix"}"#, using: .utf16)
+    let model = BananaJSON.with("{") { json in
+        Field(from: json)
+    }
     #expect(model.id == 0)
     #expect(model.name == "")
 
-    let items = [Field].decode(from: #"[{"id":7,"name":"nix"}]"#, using: .utf16)
-    #expect(items.isEmpty)
+    let fromData = BananaJSON.with(Data("{".utf8), at: ["missing"]) { json in
+        Field(from: json)
+    }
+    #expect(fromData.id == 0)
+    #expect(fromData.name == "")
+}
+
+@Test func withReadsABranch() {
+    let json = #"{"user":{"id":3,"name":"nix"}}"#
+    let model = BananaJSON.with(json, at: ["user"]) { json in
+        Field(from: json)
+    }
+    #expect(model.id == 3)
+    #expect(model.name == "nix")
+
+    let fromData = BananaJSON.with(Data(json.utf8), at: ["user"]) { json in
+        json.decode(Field.self)
+    }
+    #expect(fromData.id == model.id)
+    #expect(fromData.name == model.name)
+}
+
+@Test func nestedModels() {
+    struct Item: BananaDecodable {
+        let id: Int
+        let name: String
+
+        init(from json: BananaJSON) {
+            id = json.id.int()
+            name = json.name.string()
+        }
+    }
+
+    struct Box: BananaDecodable {
+        let item: Item
+        let items: [Item]
+        let info: [String: Item]
+
+        init(from json: BananaJSON) {
+            item = json.item.decode()
+            items = json.items.decode()
+            info = json.info.decode()
+        }
+    }
+
+    let box = Box.decode(from: """
+    {
+        "item": {"id": 1, "name": "nix"},
+        "items": [{"id": 2, "name": "zhu"}],
+        "info": {"a": {"id": 3, "name": "banana"}}
+    }
+    """)
+    #expect(box.item.id == 1)
+    #expect(box.item.name == "nix")
+    #expect(box.items.map(\.id) == [2])
+    #expect(box.items[0].name == "zhu")
+    #expect(box.info["a"]?.id == 3)
+    #expect(box.info["a"]?.name == "banana")
+
+    let wrongShape = Box.decode(from: #"{"item":1,"items":{},"info":[]}"#)
+    #expect(wrongShape.item.id == 0)
+    #expect(wrongShape.item.name == "")
+    #expect(wrongShape.items.isEmpty)
+    #expect(wrongShape.info.isEmpty)
 }
 
 @Test func emptyContainers() {
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let object: [String: BananaJSON]
         let list: [BananaJSON]
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             object = json.object.dictionary()
             list = json.list.array()
         }
@@ -110,10 +173,10 @@ private struct RootValue: BananaModel {
 }
 
 @Test func emptyObjectKey() {
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let value: Int
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             value = json[""].rawInt() ?? -1
         }
     }
@@ -127,11 +190,11 @@ private struct RootValue: BananaModel {
     #expect(root.string == "a\u{0}b")
     #expect(root.string?.utf8.count == 3)
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let bySubscript: Int
         let byDictionary: Int
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             bySubscript = json["a\u{0}b"].rawInt() ?? -1
             byDictionary = json.dictionary()["a\u{0}b"]?.rawInt() ?? -1
         }
@@ -159,10 +222,10 @@ private struct RootValue: BananaModel {
 }
 
 @Test func negativeIndexIsMissing() {
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let missing: Int?
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             missing = json[-1].rawInt()
         }
     }

@@ -19,7 +19,7 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: Bool?
         let b: Bool?
         let c: Bool?
@@ -33,7 +33,7 @@ import Testing
         let k: Bool?
         let l: Bool?
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             a = json.a.bool()
             b = json.b.bool()
             c = json.c.bool()
@@ -82,7 +82,7 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: Bool
         let b: Bool
         let c: Bool
@@ -96,7 +96,7 @@ import Testing
         let k: Bool
         let l: Bool
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             a = json.a.bool()
             b = json.b.bool()
             c = json.c.bool()
@@ -145,7 +145,7 @@ import Testing
         "m": ""
     }
     """
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: Bool?
         let b: Bool?
         let c: Bool?
@@ -160,20 +160,20 @@ import Testing
         let l: Bool?
         let m: Bool?
 
-        init(json: BananaJSON) {
-            a = json.a.parse(customBool)
-            b = json.b.parse(customBool)
-            c = json.c.parse(customBool)
-            d = json.d.parse(customBool)
-            e = json.e.parse(customBool)
-            f = json.f.parse(customBool)
-            g = json.g.parse(customBool)
-            h = json.h.parse(customBool)
-            i = json.i.parse(customBool)
-            j = json.j.parse(customBool)
-            k = json.k.parse(customBool)
-            l = json.l.parse(customBool)
-            m = json.m.parse(customBool)
+        init(from json: BananaJSON) {
+            a = json.a.map(customBool)
+            b = json.b.map(customBool)
+            c = json.c.map(customBool)
+            d = json.d.map(customBool)
+            e = json.e.map(customBool)
+            f = json.f.map(customBool)
+            g = json.g.map(customBool)
+            h = json.h.map(customBool)
+            i = json.i.map(customBool)
+            j = json.j.map(customBool)
+            k = json.k.map(customBool)
+            l = json.l.map(customBool)
+            m = json.m.map(customBool)
         }
     }
 
@@ -212,7 +212,7 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: Bool
         let b: Bool
         let c: Bool
@@ -227,20 +227,20 @@ import Testing
         let l: Bool
         let m: Bool
 
-        init(json: BananaJSON) {
-            a = json.a.parse(customBool) ?? false
-            b = json.b.parse(customBool) ?? false
-            c = json.c.parse(customBool) ?? false
-            d = json.d.parse(customBool) ?? false
-            e = json.e.parse(customBool) ?? false
-            f = json.f.parse(customBool) ?? false
-            g = json.g.parse(customBool) ?? false
-            h = json.h.parse(customBool) ?? false
-            i = json.i.parse(customBool) ?? false
-            j = json.j.parse(customBool) ?? false
-            k = json.k.parse(customBool) ?? false
-            l = json.l.parse(customBool) ?? false
-            m = json.m.parse(customBool) ?? true
+        init(from json: BananaJSON) {
+            a = json.a.map(customBool) ?? false
+            b = json.b.map(customBool) ?? false
+            c = json.c.map(customBool) ?? false
+            d = json.d.map(customBool) ?? false
+            e = json.e.map(customBool) ?? false
+            f = json.f.map(customBool) ?? false
+            g = json.g.map(customBool) ?? false
+            h = json.h.map(customBool) ?? false
+            i = json.i.map(customBool) ?? false
+            j = json.j.map(customBool) ?? false
+            k = json.k.map(customBool) ?? false
+            l = json.l.map(customBool) ?? false
+            m = json.m.map(customBool) ?? true
         }
     }
 

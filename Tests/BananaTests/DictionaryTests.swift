@@ -2,11 +2,11 @@ import Testing
 @testable import Banana
 
 @Test func dictionary1() {
-    struct Item: BananaModel {
+    struct Item: BananaDecodable {
         let id: Int
         let name: String
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             id = json.id.int()
             name = json.name.string()
         }
@@ -33,11 +33,11 @@ import Testing
 }
 
 @Test func dictionary2() {
-    struct Item: BananaModel {
+    struct Item: BananaDecodable {
         let id: Int
         let name: String
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             id = json.id.int()
             name = json.name.string()
         }
@@ -70,11 +70,11 @@ import Testing
 }
 
 @Test func dictionary3() {
-    struct Item: BananaModel {
+    struct Item: BananaDecodable {
         let id: Int
         let name: String
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             id = json.id.int()
             name = json.name.string()
         }

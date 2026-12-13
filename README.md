@@ -3,11 +3,11 @@
 
 # Banana
 
-A lightweight, high-performance JSON decoding library powered by [yyjson](https://github.com/ibireme/yyjson).
+A lightweight, high-performance JSON decoder built on [yyjson](https://github.com/ibireme/yyjson). Your types conform to `BananaDecodable` and read each field from a `BananaJSON` value.
 
 ## Example
 
-Given the following JSON:
+The sample reads this document:
 
 ```json
 {
@@ -35,71 +35,84 @@ Given the following JSON:
 }
 ```
 
-First, define your parsing functions, as shown in `BananaJSON+API.swift` from the tests:
-
-```swift
-import Banana
-
-extension BananaJSON {
-    func bool() -> Bool? {
-        rawBool()
-    }
-
-    func bool(fallback: Bool = false) -> Bool {
-        bool() ?? fallback
-    }
-}
-
-extension BananaJSON {
-    func int() -> Int? {
-        rawInt()
-    }
-
-    func int(fallback: Int = 0) -> Int {
-        int() ?? fallback
-    }
-}
-
-// ...
-```
-
-Then, you can define your models by conforming to the `BananaModel` protocol:
+`BananaJSON` reads a bool, number, or string with `rawBool()`, `rawInt()`, `rawDouble()`, and `rawString()`. You choose the Swift type and the fallback for a missing or invalid value. [`BananaJSON+API.swift`](Tests/BananaTests/BananaJSON+API.swift) also has optional readers and more conversions. These helpers cover the sample:
 
 ```swift
 import Foundation
 import Banana
 
-struct Mastodon: BananaModel {
+extension BananaJSON {
+    func int(fallback: Int = 0) -> Int {
+        rawInt() ?? fallback
+    }
+
+    func double(fallback: Double = 0) -> Double {
+        rawDouble() ?? fallback
+    }
+    
+    func string(fallback: String = "") -> String {
+        rawString() ?? fallback
+    }
+
+    func url(fallback: URL = .init(string: "/")!) -> URL {
+        if let string = rawString(),
+           let url = URL(string: string)
+        {
+            return url
+        }
+
+        return fallback
+    }
+
+    func iso8601Date(fallback: Date = .distantPast) -> Date {
+        if let string = rawString(),
+           let date = try? Date(string, strategy: .iso8601)
+        {
+            return date
+        }
+
+        return fallback
+    }
+}
+```
+
+A type conforms to `BananaDecodable` and copies values out in `init(from:)`. A key that is an identifier can be read as a property, such as `json.nickname` or `json.created_at`. Any key can be read with a subscript. `decode()` builds a nested value. Arrays and string-keyed dictionaries conform when their elements do, so the same call reads one value, an array, or an object.
+
+```swift
+import Foundation
+import Banana
+
+struct Mastodon: BananaDecodable {
     let profile: Profile
     let toots: [Toot]
 
-    init(json: BananaJSON) {
-        profile = .init(json: json.profile)
-        toots = json.toots.array().map { .init(json: $0) }
+    init(from json: BananaJSON) {
+        profile = json.profile.decode()
+        toots = json.toots.decode()
     }
 }
 
 extension Mastodon {
-    struct Profile: BananaModel {
+    struct Profile: BananaDecodable {
         let nickname: String
         let username: String
         let avatar: Avatar
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             nickname = json.nickname.string()
             username = json.username.string()
-            avatar = .init(json: json.avatar)
+            avatar = json.avatar.decode()
         }
     }
 }
 
 extension Mastodon.Profile {
-    struct Avatar: BananaModel {
+    struct Avatar: BananaDecodable {
         let url: URL
         let width: Double
         let height: Double
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             url = json["url"].url()
             width = json.width.double()
             height = json.height.double()
@@ -108,12 +121,12 @@ extension Mastodon.Profile {
 }
 
 extension Mastodon {
-    struct Toot: BananaModel {
+    struct Toot: BananaDecodable {
         let id: Int
         let content: String
         let createdAt: Date
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             id = json.id.int()
             content = json.content.string()
             createdAt = json.created_at.iso8601Date()
@@ -122,56 +135,54 @@ extension Mastodon {
 }
 ```
 
-To decode a `Mastodon` instance from a JSON string:
+`map` converts one value with a function when that conversion is not worth a new method:
 
 ```swift
-let mastodon = Mastodon.decode(from: jsonString)
+let id = json.id.map { json -> Int in
+    json.rawInt() ?? Int(json.rawString() ?? "") ?? 0
+}
 ```
 
-Or, if you already have JSON data:
+## Decoding
+
+`decode(from:)` accepts a `String` or `Data`. It always returns a value. Invalid JSON, a missing path, or a value of the wrong shape becomes an empty value or an empty collection, and each field uses the fallback you defined.
 
 ```swift
-let mastodon = Mastodon.decode(from: jsonData)
+let fromString = Mastodon.decode(from: jsonString)
+let fromData = Mastodon.decode(from: jsonData)
 ```
 
-To decode a specific JSON branch, for example `profile.avatar`, specify its path:
+`at` walks to a nested value. A path can mix keys and indexes:
 
 ```swift
 let avatar = Mastodon.Profile.Avatar.decode(from: jsonData, at: ["profile", "avatar"])
-```
-
-To decode an array (e.g., `toots`):
-
-```swift
 let toots = [Mastodon.Toot].decode(from: jsonData, at: ["toots"])
+let toot = Mastodon.Toot.decode(from: jsonData, at: ["toots", 0])
 ```
 
-Or decode only the first toot:
+`[String: Mastodon.Toot].decode(from:at:)` reads a JSON object in the same way. Pass `allowingJSON5: true` to accept [JSON5](https://json5.org).
+
+`BananaJSON.with` parses a document once and passes the value to a closure. The closure still runs when parsing fails, and the value it receives is empty. Read that value inside the closure or inside `init(from:)`. It does not stay valid after the call returns.
 
 ```swift
-let toot = Mastodon.Toot.decode(from: jsonData, at: ["toots", 0])
+let avatar = BananaJSON.with(jsonData, at: ["profile", "avatar"]) { json in
+    json.decode(Mastodon.Profile.Avatar.self)
+}
 ```
 
 ## Installation
 
-### Swift Package Manager
-
-The [Swift Package Manager](https://swift.org/package-manager/) is a tool for automating the distribution of Swift code and is integrated into the `swift` compiler.
-
-Once you have a Swift package set up, add Banana as a dependency in your `Package.swift` file:
+Add Banana to your package:
 
 ```swift
-// In Package.swift
-
+// Package.swift
 dependencies: [
-    .package(url: "https://github.com/nixzhu/Banana.git", from: "0.7.0"),
+    .package(url: "https://github.com/nixzhu/Banana.git", from: "1.0.0"),
 ]
 ```
 
-Typically, you will want to depend on the `Banana` product:
+Depend on the `Banana` product from the target that uses it:
 
 ```swift
-// In a target's dependencies
-
 .product(name: "Banana", package: "Banana")
 ```

@@ -55,37 +55,37 @@ import Testing
     #expect(toot.createdAt.timeIntervalSince1970 == 1_728_121_260.789)
 }
 
-struct Mastodon: BananaModel {
+struct Mastodon: BananaDecodable {
     let profile: Profile
     let toots: [Toot]
 
-    init(json: BananaJSON) {
-        profile = .init(json: json.profile)
-        toots = json.toots.array().map { .init(json: $0) }
+    init(from json: BananaJSON) {
+        profile = json.profile.decode()
+        toots = json.toots.decode()
     }
 }
 
 extension Mastodon {
-    struct Profile: BananaModel {
+    struct Profile: BananaDecodable {
         let nickname: String
         let username: String
         let avatar: Avatar
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             nickname = json.nickname.string()
             username = json.username.string()
-            avatar = .init(json: json.avatar)
+            avatar = json.avatar.decode()
         }
     }
 }
 
 extension Mastodon.Profile {
-    struct Avatar: BananaModel {
+    struct Avatar: BananaDecodable {
         let url: URL
         let width: Double
         let height: Double
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             url = json["url"].url()
             width = json.width.double()
             height = json.height.double()
@@ -94,12 +94,12 @@ extension Mastodon.Profile {
 }
 
 extension Mastodon {
-    struct Toot: BananaModel {
+    struct Toot: BananaDecodable {
         let id: Int
         let content: String
         let createdAt: Date
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             id = json.id.int()
             content = json.content.string()
             createdAt = json.created_at.iso8601Date()

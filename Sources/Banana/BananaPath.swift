@@ -1,4 +1,5 @@
-public enum BananaPathItem: ExpressibleByStringLiteral, ExpressibleByIntegerLiteral {
+/// One step in a decode path. A string literal is a key, and an integer literal is an index.
+public enum BananaPath: Sendable, ExpressibleByStringLiteral, ExpressibleByIntegerLiteral {
     case key(String)
     case index(Int)
 

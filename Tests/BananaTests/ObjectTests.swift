@@ -3,15 +3,15 @@ import Testing
 @testable import Banana
 
 @Test func object1() {
-    struct User: BananaModel {
-        struct Mastodon: BananaModel {
-            struct Profile: BananaModel {
+    struct User: BananaDecodable {
+        struct Mastodon: BananaDecodable {
+            struct Profile: BananaDecodable {
                 let username: String
                 let nickname: String
                 let avatarURL: URL
                 let mp3URL: URL
 
-                init(json: BananaJSON) {
+                init(from json: BananaJSON) {
                     username = json.username.string()
                     nickname = json.nickname.string()
                     avatarURL = json.avatar_url.url()
@@ -19,14 +19,14 @@ import Testing
                 }
             }
 
-            struct Toot: BananaModel {
+            struct Toot: BananaDecodable {
                 let id: Int
                 let content: String
                 let isProtected: Bool
                 let createdAt: Date
 
-                init(json: BananaJSON) {
-                    id = json.id.parse { json in
+                init(from json: BananaJSON) {
+                    id = json.id.map { json in
                         if let int = json.rawInt() {
                             return int
                         }
@@ -38,17 +38,17 @@ import Testing
                         return 0
                     }
                     content = json.content.string()
-                    isProtected = json.is_protected.parse(customBool) ?? false
-                    createdAt = json.created_at.parse(customDate) ?? .distantPast
+                    isProtected = json.is_protected.map(customBool) ?? false
+                    createdAt = json.created_at.map(customDate) ?? .distantPast
                 }
             }
 
             let profile: Profile
             let toots: [Toot]
 
-            init(json: BananaJSON) {
-                profile = .init(json: json.profile)
-                toots = json.toots.array().map { .init(json: $0) }
+            init(from json: BananaJSON) {
+                profile = .init(from: json.profile)
+                toots = json.toots.array().map { .init(from: $0) }
 
                 #expect(json.toots[-1].id.int() == nil)
                 #expect(toots[0].id == 1)
@@ -63,10 +63,10 @@ import Testing
         let name: String
         let mastodon: Mastodon
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             id = json.id.int()
             name = json.name.string()
-            mastodon = .init(json: json.mastodon)
+            mastodon = .init(from: json.mastodon)
 
             let mastodonInfo = json.mastodon.dictionary()
             #expect(mastodonInfo["profile"]?.username.string() == "@nixzhu@mastodon.social")
@@ -186,12 +186,12 @@ import Testing
     }
     """
 
-    struct User: BananaModel {
+    struct User: BananaDecodable {
         let id: Int
         let email: String
         let isSubscribedToNewsletter: Bool
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             id = json.id.int()
             email = json.contact_info.email.string()
             isSubscribedToNewsletter = json.preferences.contact.newsletter.bool()
@@ -206,7 +206,7 @@ import Testing
 }
 
 @Test func object3() {
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let unquoted: String
         let singleQuotes: String
         let lineBreaks: String
@@ -217,7 +217,7 @@ import Testing
         let backwardsCompatible: String
         let trailingComma: String
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             unquoted = json.unquoted.string()
             singleQuotes = json.singleQuotes.string()
             lineBreaks = json.lineBreaks.string()

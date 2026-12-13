@@ -14,7 +14,7 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: Double?
         let b: Double?
         let c: Double?
@@ -23,7 +23,7 @@ import Testing
         let f: Double?
         let g: Double?
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             a = json.a.double()
             b = json.b.double()
             c = json.c.double()
@@ -58,7 +58,7 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: Double
         let b: Double
         let c: Double
@@ -67,7 +67,7 @@ import Testing
         let f: Double
         let g: Double
 
-        init(json: BananaJSON) {
+        init(from json: BananaJSON) {
             a = json.a.double()
             b = json.b.double()
             c = json.c.double()
@@ -101,7 +101,7 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: Double?
         let b: Double?
         let c: Double?
@@ -109,13 +109,13 @@ import Testing
         let e: Double?
         let f: Double?
 
-        init(json: BananaJSON) {
-            a = json.a.parse(customDouble)
-            b = json.b.parse(customDouble)
-            c = json.c.parse(customDouble)
-            d = json.d.parse(customDouble)
-            e = json.e.parse(customDouble)
-            f = json.f.parse(customDouble)
+        init(from json: BananaJSON) {
+            a = json.a.map(customDouble)
+            b = json.b.map(customDouble)
+            c = json.c.map(customDouble)
+            d = json.d.map(customDouble)
+            e = json.e.map(customDouble)
+            f = json.f.map(customDouble)
         }
     }
 
@@ -139,17 +139,17 @@ import Testing
     }
     """
 
-    struct Model: BananaModel {
+    struct Model: BananaDecodable {
         let a: Double
         let b: Double
         let c: Double
         let d: Double
 
-        init(json: BananaJSON) {
-            a = json.a.parse(customDouble) ?? 0
-            b = json.b.parse(customDouble) ?? 0
-            c = json.c.parse(customDouble) ?? -1
-            d = json.d.parse(customDouble) ?? 0
+        init(from json: BananaJSON) {
+            a = json.a.map(customDouble) ?? 0
+            b = json.b.map(customDouble) ?? 0
+            c = json.c.map(customDouble) ?? -1
+            d = json.d.map(customDouble) ?? 0
         }
     }
 
