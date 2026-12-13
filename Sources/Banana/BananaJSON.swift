@@ -1,5 +1,4 @@
-import Foundation
-import yyjson
+public import yyjson
 
 @dynamicMemberLookup public struct BananaJSON {
     @usableFromInline let pointer: UnsafeMutablePointer<yyjson_val>?

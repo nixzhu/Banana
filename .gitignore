@@ -3,5 +3,6 @@
 /Packages
 xcuserdata/
 DerivedData/
+Package.resolved
 .swiftpm/
 .netrc
