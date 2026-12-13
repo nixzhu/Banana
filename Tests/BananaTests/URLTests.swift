@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Banana
 
-@Test func urlIfPresent_normal() async throws {
+@Test func urlIfPresent_normal() {
     let jsonString = """
     {
         "a": "https://example.com",
@@ -37,7 +37,7 @@ import Testing
     #expect(m.e == nil)
 }
 
-@Test func url_normal() async throws {
+@Test func url_normal() {
     let jsonString = """
     {
         "a": "https://example.com",
@@ -72,7 +72,34 @@ import Testing
     #expect(m.e.absoluteString == "/fallback")
 }
 
-@Test func urlIfPresent_custom() async throws {
+@Test func urlEncodesIllegalCharacters() {
+    let jsonString = """
+    {
+        "a": "https://ex ample.com/path?q=1#c",
+        "b": "https://ex ample.com/a%20b",
+        "c": "https://ex ample.com/a<b>"
+    }
+    """
+
+    struct Model: BananaModel {
+        let a: URL?
+        let b: URL?
+        let c: URL?
+
+        init(json: BananaJSON) {
+            a = json.a.url()
+            b = json.b.url()
+            c = json.c.url()
+        }
+    }
+
+    let m = Model.decode(from: jsonString)
+    #expect(m.a?.absoluteString == "https://ex%20ample.com/path?q=1#c")
+    #expect(m.b?.absoluteString == "https://ex%20ample.com/a%20b")
+    #expect(m.c?.absoluteString == "https://ex%20ample.com/a%3Cb%3E")
+}
+
+@Test func urlIfPresent_custom() {
     let jsonString = """
     {
         "a": "https://custom.com",
@@ -111,7 +138,7 @@ import Testing
     #expect(m.c == nil)
 }
 
-@Test func url_custom() async throws {
+@Test func url_custom() {
     let jsonString = """
     {
         "a": "https://custom.com",

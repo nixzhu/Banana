@@ -1,7 +1,7 @@
 import Testing
 @testable import Banana
 
-@Test func boolIfPresent_normal() async throws {
+@Test func boolIfPresent_normal() {
     let jsonString = """
     {
         "a": true,
@@ -64,7 +64,7 @@ import Testing
     #expect(m.l == nil)
 }
 
-@Test func bool_normal() async throws {
+@Test func bool_normal() {
     let jsonString = """
     {
         "a": true,
@@ -127,7 +127,7 @@ import Testing
     #expect(m.l == true)
 }
 
-@Test func boolIfPresent_custom() async throws {
+@Test func boolIfPresent_custom() {
     let jsonString = """
     {
         "a": true,
@@ -193,7 +193,7 @@ import Testing
     #expect(m.m == nil)
 }
 
-@Test func bool_custom() async throws {
+@Test func bool_custom() {
     let jsonString = """
     {
         "a": true,

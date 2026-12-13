@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Banana
 
-@Test func dateIfPresent_iso8601() async throws {
+@Test func dateIfPresent_iso8601() {
     let jsonString = """
     {
         "a": "2021-10-05T14:48:00Z",
@@ -37,7 +37,7 @@ import Testing
     #expect(m.e == nil)
 }
 
-@Test func date_iso8601() async throws {
+@Test func date_iso8601() {
     let jsonString = """
     {
         "a1": "2021-10-05T14:48:00.789Z",
@@ -88,7 +88,7 @@ import Testing
     #expect(m.g == .init(timeIntervalSince1970: 42))
 }
 
-@Test func dateIfPresent_unixSeconds() async throws {
+@Test func dateIfPresent_unixSeconds() {
     let jsonString = """
     {
         "a": 1633445280,
@@ -127,7 +127,7 @@ import Testing
     #expect(m.f == nil)
 }
 
-@Test func date_unixSeconds() async throws {
+@Test func date_unixSeconds() {
     let jsonString = """
     {
         "a": 1633445280,
@@ -166,7 +166,7 @@ import Testing
     #expect(m.f == .init(timeIntervalSince1970: 42))
 }
 
-@Test func dateIfPresent_custom() async throws {
+@Test func dateIfPresent_custom() {
     let jsonString = """
     {
         "a": "apple",
@@ -199,7 +199,7 @@ import Testing
     #expect(m.c == nil)
 }
 
-@Test func date_custom() async throws {
+@Test func date_custom() {
     let jsonString = """
     {
         "a": "apple",

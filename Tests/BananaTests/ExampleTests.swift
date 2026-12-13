@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Banana
 
-@Test func example() async throws {
+@Test func example() {
     let jsonString = """
     {
         "profile": {

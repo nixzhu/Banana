@@ -1,7 +1,7 @@
 import Testing
 @testable import Banana
 
-@Test func intIfPresent_normal() async throws {
+@Test func intIfPresent_normal() {
     let jsonString = """
     {
         "a": true,
@@ -56,7 +56,7 @@ import Testing
     #expect(m.j == nil)
 }
 
-@Test func int_normal() async throws {
+@Test func int_normal() {
     let jsonString = """
     {
         "a": true,
@@ -112,7 +112,7 @@ import Testing
     #expect(m.j == 42)
 }
 
-@Test func intIfPresent_custom() async throws {
+@Test func intIfPresent_custom() {
     let jsonString = """
     {
         "a": true,
@@ -156,7 +156,7 @@ import Testing
     #expect(m.g == 255)
 }
 
-@Test func int_custom() async throws {
+@Test func int_custom() {
     let jsonString = """
     {
         "a": "123",

@@ -1,7 +1,7 @@
 import Testing
 @testable import Banana
 
-@Test func stringIfPresent_normal() async throws {
+@Test func stringIfPresent_normal() {
     let jsonString = """
     {
         "a": "apple",
@@ -37,7 +37,7 @@ import Testing
     #expect(m.e == nil)
 }
 
-@Test func string_normal() async throws {
+@Test func string_normal() {
     let jsonString = """
     {
         "a": "apple",
@@ -73,7 +73,7 @@ import Testing
     #expect(m.e == "fallback")
 }
 
-@Test func stringIfPresent_custom() async throws {
+@Test func stringIfPresent_custom() {
     let jsonString = """
     {
         "a": "  hello ",
@@ -105,7 +105,7 @@ import Testing
     #expect(m.d == nil)
 }
 
-@Test func string_custom() async throws {
+@Test func string_custom() {
     let jsonString = """
     {
         "a": "  hello ",

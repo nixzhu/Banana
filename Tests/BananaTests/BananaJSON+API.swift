@@ -86,9 +86,7 @@ extension BananaJSON {
 extension BananaJSON {
     func iso8601Date() -> Date? {
         if let string = rawString() {
-            if let date = ISO8601DateFormatter.testing_date(from: string) {
-                return date
-            }
+            return try? .init(string, strategy: .iso8601)
         }
 
         return nil
@@ -102,47 +100,9 @@ extension BananaJSON {
 extension CharacterSet {
     fileprivate static let testing_url: Self = {
         var set = CharacterSet.urlQueryAllowed
-        set.insert("#")
-        set.formUnion(.urlPathAllowed)
+        set.formUnion(.urlHostAllowed)
+        set.insert(charactersIn: "#%")
 
         return set
-    }()
-}
-
-extension ISO8601DateFormatter: @retroactive @unchecked Sendable {
-    fileprivate static func testing_date(from string: String) -> Date? {
-        for formatter in formatters {
-            if let date = formatter.date(from: string) {
-                return date
-            }
-        }
-
-        return nil
-    }
-
-    private static let formatters: [ISO8601DateFormatter] = [
-        internetWithFractional,
-        internetWithoutFractional,
-    ]
-
-    private static let internetWithFractional: ISO8601DateFormatter = {
-        let formatter = ISO8601DateFormatter()
-
-        formatter.formatOptions = [
-            .withInternetDateTime,
-            .withFractionalSeconds,
-        ]
-
-        return formatter
-    }()
-
-    private static let internetWithoutFractional: ISO8601DateFormatter = {
-        let formatter = ISO8601DateFormatter()
-
-        formatter.formatOptions = [
-            .withInternetDateTime,
-        ]
-
-        return formatter
     }()
 }
